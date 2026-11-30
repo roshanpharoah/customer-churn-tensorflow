@@ -2,7 +2,8 @@
 
 An end-to-end, leakage-safe churn classifier for the IBM Telco Customer Churn
 dataset: scikit-learn preprocessing, a TensorFlow/Keras neural network,
-validation-only threshold tuning, a FastAPI inference service, Docker, and CI.
+validation-only threshold tuning, a FastAPI inference service with a
+dependency-free web UI, Docker, and CI.
 
 [![CI](https://github.com/roshanpharoah/customer-churn-tensorflow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/roshanpharoah/customer-churn-tensorflow/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
@@ -99,6 +100,7 @@ flowchart LR
     I --> J[Test evaluation<br/>once]
     I --> K[FastAPI<br/>GET /health, POST /predict]
     K --> L[Docker + Uvicorn<br/>port 8000]
+    K --> M[Web UI<br/>GET /]
 
     F -. fitted on train only .-> D
     F -. applied, never refit .-> E
@@ -132,6 +134,16 @@ More EDA: [numeric distributions](reports/figures/numeric_distributions.png),
 Also: [training curves](reports/figures/training_curves.png),
 [threshold analysis](reports/figures/threshold_analysis.png),
 [precision-recall curve](reports/figures/precision_recall_curve.png).
+
+### Web UI
+
+![Churn Risk Console](reports/figures/frontend.png)
+
+`GET /` serves a responsive, dependency-free HTML/CSS/JS form with all 19 model
+inputs, high- and low-risk example profiles, a live `/health` status badge, and a
+result panel showing the churn probability, thresholded decision, model variant,
+and decision threshold. It calls the same `POST /predict` endpoint documented
+below; there is no separate frontend service, build step, or CDN dependency.
 
 ### API documentation
 
@@ -175,7 +187,7 @@ python -m pip install -r requirements.txt
 # Download data/raw/telco_churn.csv (see Dataset above), then:
 python -m src.train       # 3 variants; writes models/ (about 30 seconds on CPU)
 python -m src.evaluate    # evaluates the held-out test set once
-python -m pytest -q       # 24 tests, no dataset required
+python -m pytest -q       # 25 tests, no dataset required
 python -m ruff check .    # lint
 ```
 
@@ -209,13 +221,16 @@ python -m uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
 # or: make api
 ```
 
+- Web UI: <http://localhost:8000/>
 - Swagger UI: <http://localhost:8000/docs>
 - Health: <http://localhost:8000/health>
 - Prediction: `POST http://localhost:8000/predict`
 
 The service loads the model and preprocessor during FastAPI startup (lifespan)
 and returns `503` if they are unavailable. Paths can be overridden with
-`MODEL_PATH`, `PREPROCESSOR_PATH`, and `METADATA_PATH`.
+`MODEL_PATH`, `PREPROCESSOR_PATH`, and `METADATA_PATH`. The web UI is served by
+the same process from `src/api/static/`; no Node.js or separate web server is
+required.
 
 ### Example curl request
 
@@ -295,6 +310,9 @@ curl http://localhost:8000/health
 curl http://localhost:8000/docs
 ```
 
+Open <http://localhost:8000/> for the web UI. The image includes the static
+frontend files; no additional container is needed.
+
 The image is based on `python:3.11-slim`, runs as a non-root user, exposes port
 8000, and defines a `HEALTHCHECK` that calls `/health`. `docker compose` adds a
 healthcheck and restart policy. If the artifacts are missing, the build fails
@@ -307,7 +325,7 @@ request to `main`:
 
 1. Install pinned dependencies on Python 3.11.
 2. Run `python -m ruff check .`.
-3. Run `python -m pytest -q` (24 tests).
+3. Run `python -m pytest -q` (25 tests).
 
 Tests are self-contained: they use synthetic data and a tiny Keras model for API
 tests, so CI does not need the raw dataset or trained artifacts. A separate
@@ -326,7 +344,7 @@ customer-churn-tensorflow/
 ├── notebooks/
 │   └── 01_eda.ipynb              # executed EDA with figures
 ├── reports/
-│   ├── figures/                  # EDA, ROC, confusion, training, API docs
+│   ├── figures/                  # EDA, ROC, confusion, frontend, API docs
 │   ├── metrics.json              # computed test metrics
 │   ├── model_card.md
 │   └── resume_bullet.md          # verified resume wording (91% removed)
@@ -338,7 +356,12 @@ customer-churn-tensorflow/
 │   ├── evaluate.py               # single held-out test evaluation
 │   └── api/
 │       ├── main.py               # FastAPI app, lifespan, /health, /predict
-│       └── schemas.py            # Pydantic request/response models
+│       ├── schemas.py            # Pydantic request/response models
+│       └── static/               # dependency-free web UI at GET /
+│           ├── index.html
+│           ├── styles.css
+│           ├── app.js
+│           └── favicon.svg
 ├── tests/
 │   ├── conftest.py
 │   ├── test_preprocessing.py

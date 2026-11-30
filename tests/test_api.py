@@ -87,10 +87,25 @@ def test_docs_and_openapi_are_available(client: TestClient) -> None:
     assert "/health" in schema["paths"]
 
 
-def test_root_redirects_to_docs(client: TestClient) -> None:
-    response = client.get("/", follow_redirects=False)
-    assert response.status_code in {307, 302}
-    assert response.headers["location"] == "/docs"
+def test_root_serves_frontend(client: TestClient) -> None:
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert 'id="churn-form"' in response.text
+    assert "/static/app.js" in response.text
+    assert "/static/styles.css" in response.text
+
+
+def test_static_assets_are_served(client: TestClient) -> None:
+    styles = client.get("/static/styles.css")
+    script = client.get("/static/app.js")
+    favicon = client.get("/static/favicon.svg")
+    assert styles.status_code == 200
+    assert script.status_code == 200
+    assert favicon.status_code == 200
+    assert "text/css" in styles.headers["content-type"]
+    assert "javascript" in script.headers["content-type"]
+    assert "svg" in favicon.headers["content-type"]
 
 
 @pytest.mark.skipif(

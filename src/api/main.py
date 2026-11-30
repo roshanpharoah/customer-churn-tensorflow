@@ -12,7 +12,8 @@ import joblib
 import pandas as pd
 import tensorflow as tf
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from src import __version__
 from src.api.schemas import (
@@ -27,6 +28,8 @@ from src.preprocessing import PREPROCESSOR_PATH
 
 logger = logging.getLogger("churn_api")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
 def _resolve_path(explicit: str | Path | None, env_name: str, default: Path) -> Path:
@@ -96,9 +99,11 @@ def create_app(
         lifespan=lifespan,
     )
 
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
     @app.get("/", include_in_schema=False)
-    def root() -> RedirectResponse:
-        return RedirectResponse(url="/docs")
+    def root() -> FileResponse:
+        return FileResponse(STATIC_DIR / "index.html", media_type="text/html")
 
     @app.get("/health", response_model=HealthResponse, tags=["ops"])
     def health() -> HealthResponse:

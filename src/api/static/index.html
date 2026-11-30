@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Score a telecom customer's churn risk with a TensorFlow model served by FastAPI."
+    />
+    <title>Churn Risk Console</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">C</div>
+          <div>
+            <p class="eyebrow">Customer Retention</p>
+            <h1>Churn Risk Console</h1>
+            <p class="hero-subtitle">
+              Score a customer profile with the trained TensorFlow classifier.
+            </p>
+          </div>
+        </div>
+        <div class="status" id="api-status" data-state="loading" role="status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-text">Checking model…</span>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="card form-card" aria-labelledby="form-title">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">Score a customer</p>
+              <h2 id="form-title">Customer profile</h2>
+            </div>
+            <div class="example-actions" aria-label="Example profiles">
+              <button type="button" class="ghost small" id="high-risk-example">
+                High-risk example
+              </button>
+              <button type="button" class="ghost small" id="low-risk-example">
+                Low-risk example
+              </button>
+            </div>
+          </div>
+
+          <form id="churn-form" novalidate>
+            <fieldset>
+              <legend>Customer</legend>
+              <div class="grid">
+                <label>
+                  <span>Gender</span>
+                  <select name="gender" required>
+                    <option value="Female" selected>Female</option>
+                    <option value="Male">Male</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Senior citizen</span>
+                  <select name="SeniorCitizen" required>
+                    <option value="0" selected>No</option>
+                    <option value="1">Yes</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Partner</span>
+                  <select name="Partner" required>
+                    <option value="Yes">Yes</option>
+                    <option value="No" selected>No</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Dependents</span>
+                  <select name="Dependents" required>
+                    <option value="Yes">Yes</option>
+                    <option value="No" selected>No</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Account</legend>
+              <div class="grid">
+                <label>
+                  <span>Tenure (months)</span>
+                  <input
+                    type="number"
+                    name="tenure"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="2"
+                    required
+                  />
+                </label>
+                <label>
+                  <span>Contract</span>
+                  <select name="Contract" required>
+                    <option value="Month-to-month" selected>Month-to-month</option>
+                    <option value="One year">One year</option>
+                    <option value="Two year">Two year</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Paperless billing</span>
+                  <select name="PaperlessBilling" required>
+                    <option value="Yes" selected>Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Payment method</span>
+                  <select name="PaymentMethod" required>
+                    <option value="Electronic check" selected>Electronic check</option>
+                    <option value="Mailed check">Mailed check</option>
+                    <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                    <option value="Credit card (automatic)">Credit card (automatic)</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Services</legend>
+              <div class="grid grid-three">
+                <label>
+                  <span>Phone service</span>
+                  <select name="PhoneService" required>
+                    <option value="Yes" selected>Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Multiple lines</span>
+                  <select name="MultipleLines" required>
+                    <option value="Yes">Yes</option>
+                    <option value="No" selected>No</option>
+                    <option value="No phone service">No phone service</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Internet service</span>
+                  <select name="InternetService" required>
+                    <option value="DSL">DSL</option>
+                    <option value="Fiber optic" selected>Fiber optic</option>
+                    <option value="No">No</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Online security</span>
+                  <select name="OnlineSecurity" required>
+                    <option value="Yes">Yes</option>
+                    <option value="No" selected>No</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Online backup</span>
+                  <select name="OnlineBackup" required>
+                    <option value="Yes">Yes</option>
+                    <option value="No" selected>No</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Device protection</span>
+                  <select name="DeviceProtection" required>
+                    <option value="Yes">Yes</option>
+                    <option value="No" selected>No</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Tech support</span>
+                  <select name="TechSupport" required>
+                    <option value="Yes">Yes</option>
+                    <option value="No" selected>No</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Streaming TV</span>
+                  <select name="StreamingTV" required>
+                    <option value="Yes">Yes</option>
+                    <option value="No" selected>No</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Streaming movies</span>
+                  <select name="StreamingMovies" required>
+                    <option value="Yes">Yes</option>
+                    <option value="No" selected>No</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Charges</legend>
+              <div class="grid">
+                <label>
+                  <span>Monthly charges (USD)</span>
+                  <input
+                    type="number"
+                    name="MonthlyCharges"
+                    min="0"
+                    step="0.01"
+                    value="70.70"
+                    required
+                  />
+                </label>
+                <label>
+                  <span>Total charges (USD)</span>
+                  <input
+                    type="number"
+                    name="TotalCharges"
+                    min="0"
+                    step="0.01"
+                    value="151.65"
+                    placeholder="Leave blank for a new customer"
+                  />
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="form-footer">
+              <button type="submit" class="primary" id="predict-button">
+                Predict churn risk
+              </button>
+              <button type="reset" class="ghost">Reset</button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="card result-card" aria-labelledby="result-title">
+          <div class="result-empty" id="result-empty">
+            <div class="pulse-ring" aria-hidden="true"></div>
+            <h2 id="result-title">Ready to score</h2>
+            <p>
+              Review the customer profile, then run a prediction. The model returns a churn
+              probability and a thresholded decision.
+            </p>
+          </div>
+
+          <div class="result" id="result" hidden>
+            <div class="result-top">
+              <span class="pill" id="result-label">—</span>
+              <span class="muted" id="result-threshold"></span>
+            </div>
+            <div class="probability">
+              <span id="probability-value">—</span>
+              <span class="probability-unit">churn probability</span>
+            </div>
+            <div class="meter" aria-hidden="true">
+              <div class="meter-fill" id="meter-fill"></div>
+            </div>
+            <p class="guidance" id="result-guidance"></p>
+            <dl class="meta">
+              <div>
+                <dt>Decision</dt>
+                <dd id="result-decision">—</dd>
+              </div>
+              <div>
+                <dt>Model</dt>
+                <dd id="result-model">—</dd>
+              </div>
+              <div>
+                <dt>Threshold</dt>
+                <dd id="result-threshold-value">—</dd>
+              </div>
+            </dl>
+            <p class="fine-print">
+              This is a model estimate for prioritization, not a causal explanation or an
+              adverse-action decision.
+            </p>
+          </div>
+
+          <div class="error" id="error" role="alert" hidden></div>
+
+          <div class="how-it-works">
+            <h3>How it works</h3>
+            <p>
+              FastAPI loads the TensorFlow classifier and the fitted scikit-learn
+              preprocessor at startup. The probability is compared with the
+              validation-tuned threshold.
+            </p>
+            <a href="/docs" target="_blank" rel="noreferrer">Open API docs →</a>
+          </div>
+        </aside>
+      </main>
+
+      <footer>
+        <span>IBM Telco Customer Churn · TensorFlow + FastAPI</span>
+        <span>Model output is for retention prioritization only.</span>
+      </footer>
+    </div>
+
+    <noscript>
+      <p class="noscript">
+        This form needs JavaScript. The API is still available at <a href="/docs">/docs</a>.
+      </p>
+    </noscript>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
