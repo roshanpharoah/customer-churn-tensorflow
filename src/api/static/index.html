@@ -1,17 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Score a telecom customer's churn risk with a TensorFlow model served by FastAPI."
+      content="A self-explanatory churn risk console. Score a customer, understand the probability, and get retention ideas to review."
     />
     <title>Churn Risk Console</title>
     <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/static/styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#churn-form">Skip to the customer form</a>
+
     <div class="page">
       <header class="hero">
         <div class="brand">
@@ -20,15 +22,53 @@
             <p class="eyebrow">Customer Retention</p>
             <h1>Churn Risk Console</h1>
             <p class="hero-subtitle">
-              Score a customer profile with the trained TensorFlow classifier.
+              Score a customer profile, understand the result in plain English, and review
+              retention ideas. No API key is needed.
             </p>
           </div>
         </div>
-        <div class="status" id="api-status" data-state="loading" role="status">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span id="status-text">Checking model…</span>
+
+        <div class="hero-actions">
+          <div class="status" id="api-status" data-state="loading" role="status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="status-text">Checking model…</span>
+          </div>
+          <button type="button" class="ghost small" id="theme-toggle" aria-pressed="false">
+            Dark mode
+          </button>
+          <a class="ghost small" href="/docs" target="_blank" rel="noreferrer">API docs</a>
         </div>
       </header>
+
+      <section class="card quickstart" aria-labelledby="quickstart-title">
+        <div class="quickstart-header">
+          <p class="eyebrow">New here? Follow these three steps</p>
+          <h2 id="quickstart-title">From customer data to a useful next step</h2>
+        </div>
+        <ol class="steps">
+          <li>
+            <span class="step-num">1</span>
+            <div>
+              <strong>Start with an example</strong>
+              <p>Click a high-risk or low-risk profile, then edit any field. Required fields are marked.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div>
+              <strong>Review and predict</strong>
+              <p>The form checks values before sending. Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> or click Predict.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div>
+              <strong>Read and act</strong>
+              <p>See probability vs. threshold, plain English, retention ideas, and copy/download the JSON.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
 
       <main class="layout">
         <section class="card form-card" aria-labelledby="form-title">
@@ -36,14 +76,12 @@
             <div>
               <p class="eyebrow">Score a customer</p>
               <h2 id="form-title">Customer profile</h2>
+              <p class="card-subtitle">All 19 model inputs are shown. Hints appear under each field.</p>
             </div>
             <div class="example-actions" aria-label="Example profiles">
-              <button type="button" class="ghost small" id="high-risk-example">
-                High-risk example
-              </button>
-              <button type="button" class="ghost small" id="low-risk-example">
-                Low-risk example
-              </button>
+              <button type="button" class="ghost small" id="high-risk-example">High-risk example</button>
+              <button type="button" class="ghost small" id="low-risk-example">Low-risk example</button>
+              <button type="button" class="ghost small" id="reset-form">Reset</button>
             </div>
           </div>
 
@@ -51,33 +89,40 @@
             <fieldset>
               <legend>Customer</legend>
               <div class="grid">
-                <label>
-                  <span>Gender</span>
-                  <select name="gender" required>
+                <label class="field">
+                  <span class="label-text">Gender</span>
+                  <select name="gender" required aria-describedby="gender-hint">
                     <option value="Female" selected>Female</option>
                     <option value="Male">Male</option>
                   </select>
+                  <small id="gender-hint" class="hint">Customer-reported gender in the source data.</small>
                 </label>
-                <label>
-                  <span>Senior citizen</span>
-                  <select name="SeniorCitizen" required>
+
+                <label class="field">
+                  <span class="label-text">Senior citizen</span>
+                  <select name="SeniorCitizen" required aria-describedby="senior-hint">
                     <option value="0" selected>No</option>
                     <option value="1">Yes</option>
                   </select>
+                  <small id="senior-hint" class="hint">1 = senior citizen; 0 = not.</small>
                 </label>
-                <label>
-                  <span>Partner</span>
-                  <select name="Partner" required>
+
+                <label class="field">
+                  <span class="label-text">Partner</span>
+                  <select name="Partner" required aria-describedby="partner-hint">
                     <option value="Yes">Yes</option>
                     <option value="No" selected>No</option>
                   </select>
+                  <small id="partner-hint" class="hint">Whether the customer has a partner.</small>
                 </label>
-                <label>
-                  <span>Dependents</span>
-                  <select name="Dependents" required>
+
+                <label class="field">
+                  <span class="label-text">Dependents</span>
+                  <select name="Dependents" required aria-describedby="dependents-hint">
                     <option value="Yes">Yes</option>
                     <option value="No" selected>No</option>
                   </select>
+                  <small id="dependents-hint" class="hint">Whether the customer has dependents.</small>
                 </label>
               </div>
             </fieldset>
@@ -85,8 +130,8 @@
             <fieldset>
               <legend>Account</legend>
               <div class="grid">
-                <label>
-                  <span>Tenure (months)</span>
+                <label class="field">
+                  <span class="label-text">Tenure (months)</span>
                   <input
                     type="number"
                     name="tenure"
@@ -95,103 +140,124 @@
                     step="1"
                     value="2"
                     required
+                    aria-describedby="tenure-hint"
                   />
+                  <small id="tenure-hint" class="hint">Months with the provider. 0 = new customer.</small>
                 </label>
-                <label>
-                  <span>Contract</span>
-                  <select name="Contract" required>
+
+                <label class="field">
+                  <span class="label-text">Contract</span>
+                  <select name="Contract" required aria-describedby="contract-hint">
                     <option value="Month-to-month" selected>Month-to-month</option>
                     <option value="One year">One year</option>
                     <option value="Two year">Two year</option>
                   </select>
+                  <small id="contract-hint" class="hint">Month-to-month usually needs a retention review.</small>
                 </label>
-                <label>
-                  <span>Paperless billing</span>
-                  <select name="PaperlessBilling" required>
+
+                <label class="field">
+                  <span class="label-text">Paperless billing</span>
+                  <select name="PaperlessBilling" required aria-describedby="paperless-hint">
                     <option value="Yes" selected>Yes</option>
                     <option value="No">No</option>
                   </select>
+                  <small id="paperless-hint" class="hint">Whether bills are delivered electronically.</small>
                 </label>
-                <label>
-                  <span>Payment method</span>
-                  <select name="PaymentMethod" required>
+
+                <label class="field">
+                  <span class="label-text">Payment method</span>
+                  <select name="PaymentMethod" required aria-describedby="payment-hint">
                     <option value="Electronic check" selected>Electronic check</option>
                     <option value="Mailed check">Mailed check</option>
                     <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
                     <option value="Credit card (automatic)">Credit card (automatic)</option>
                   </select>
+                  <small id="payment-hint" class="hint">Automatic payment can reduce payment friction.</small>
                 </label>
               </div>
             </fieldset>
 
             <fieldset>
               <legend>Services</legend>
+              <p class="fieldset-help">
+                If internet service is <strong>No</strong>, internet add-ons should be
+                <strong>No internet service</strong>. If phone service is <strong>No</strong>,
+                multiple lines should be <strong>No phone service</strong>.
+              </p>
               <div class="grid grid-three">
-                <label>
-                  <span>Phone service</span>
+                <label class="field">
+                  <span class="label-text">Phone service</span>
                   <select name="PhoneService" required>
                     <option value="Yes" selected>Yes</option>
                     <option value="No">No</option>
                   </select>
                 </label>
-                <label>
-                  <span>Multiple lines</span>
+
+                <label class="field">
+                  <span class="label-text">Multiple lines</span>
                   <select name="MultipleLines" required>
                     <option value="Yes">Yes</option>
                     <option value="No" selected>No</option>
                     <option value="No phone service">No phone service</option>
                   </select>
                 </label>
-                <label>
-                  <span>Internet service</span>
+
+                <label class="field">
+                  <span class="label-text">Internet service</span>
                   <select name="InternetService" required>
                     <option value="DSL">DSL</option>
                     <option value="Fiber optic" selected>Fiber optic</option>
                     <option value="No">No</option>
                   </select>
                 </label>
-                <label>
-                  <span>Online security</span>
+
+                <label class="field">
+                  <span class="label-text">Online security</span>
                   <select name="OnlineSecurity" required>
                     <option value="Yes">Yes</option>
                     <option value="No" selected>No</option>
                     <option value="No internet service">No internet service</option>
                   </select>
                 </label>
-                <label>
-                  <span>Online backup</span>
+
+                <label class="field">
+                  <span class="label-text">Online backup</span>
                   <select name="OnlineBackup" required>
                     <option value="Yes">Yes</option>
                     <option value="No" selected>No</option>
                     <option value="No internet service">No internet service</option>
                   </select>
                 </label>
-                <label>
-                  <span>Device protection</span>
+
+                <label class="field">
+                  <span class="label-text">Device protection</span>
                   <select name="DeviceProtection" required>
                     <option value="Yes">Yes</option>
                     <option value="No" selected>No</option>
                     <option value="No internet service">No internet service</option>
                   </select>
                 </label>
-                <label>
-                  <span>Tech support</span>
+
+                <label class="field">
+                  <span class="label-text">Tech support</span>
                   <select name="TechSupport" required>
                     <option value="Yes">Yes</option>
                     <option value="No" selected>No</option>
                     <option value="No internet service">No internet service</option>
                   </select>
                 </label>
-                <label>
-                  <span>Streaming TV</span>
+
+                <label class="field">
+                  <span class="label-text">Streaming TV</span>
                   <select name="StreamingTV" required>
                     <option value="Yes">Yes</option>
                     <option value="No" selected>No</option>
                     <option value="No internet service">No internet service</option>
                   </select>
                 </label>
-                <label>
-                  <span>Streaming movies</span>
+
+                <label class="field">
+                  <span class="label-text">Streaming movies</span>
                   <select name="StreamingMovies" required>
                     <option value="Yes">Yes</option>
                     <option value="No" selected>No</option>
@@ -204,8 +270,8 @@
             <fieldset>
               <legend>Charges</legend>
               <div class="grid">
-                <label>
-                  <span>Monthly charges (USD)</span>
+                <label class="field">
+                  <span class="label-text">Monthly charges (USD)</span>
                   <input
                     type="number"
                     name="MonthlyCharges"
@@ -213,10 +279,13 @@
                     step="0.01"
                     value="70.70"
                     required
+                    aria-describedby="monthly-hint"
                   />
+                  <small id="monthly-hint" class="hint">Current monthly bill in US dollars.</small>
                 </label>
-                <label>
-                  <span>Total charges (USD)</span>
+
+                <label class="field">
+                  <span class="label-text">Total charges (USD)</span>
                   <input
                     type="number"
                     name="TotalCharges"
@@ -224,28 +293,39 @@
                     step="0.01"
                     value="151.65"
                     placeholder="Leave blank for a new customer"
+                    aria-describedby="total-hint"
                   />
+                  <small id="total-hint" class="hint">Leave blank if unknown; the model imputes it.</small>
                 </label>
               </div>
             </fieldset>
 
             <div class="form-footer">
-              <button type="submit" class="primary" id="predict-button">
-                Predict churn risk
-              </button>
-              <button type="reset" class="ghost">Reset</button>
+              <div class="form-actions">
+                <button type="submit" class="primary" id="predict-button">Predict churn risk</button>
+                <button type="reset" class="ghost">Reset fields</button>
+              </div>
+              <p class="shortcut-hint">
+                Shortcuts: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> predict, <kbd>Esc</kbd> clear result.
+              </p>
             </div>
+            <p class="form-status" id="form-status" aria-live="polite">Ready to predict.</p>
           </form>
         </section>
 
-        <aside class="card result-card" aria-labelledby="result-title">
+        <aside class="card result-card" aria-labelledby="result-title" aria-live="polite">
           <div class="result-empty" id="result-empty">
             <div class="pulse-ring" aria-hidden="true"></div>
             <h2 id="result-title">Ready to score</h2>
             <p>
-              Review the customer profile, then run a prediction. The model returns a churn
-              probability and a thresholded decision.
+              Click <strong>High-risk example</strong> or <strong>Low-risk example</strong>, then
+              <strong>Predict churn risk</strong>. No setup or API key is needed once the server is running.
             </p>
+            <ul class="empty-tips">
+              <li>Probability is 0–100%.</li>
+              <li>Decision is probability ≥ threshold.</li>
+              <li>Total charges can be left blank.</li>
+            </ul>
           </div>
 
           <div class="result" id="result" hidden>
@@ -253,31 +333,56 @@
               <span class="pill" id="result-label">—</span>
               <span class="muted" id="result-threshold"></span>
             </div>
+
             <div class="probability">
               <span id="probability-value">—</span>
               <span class="probability-unit">churn probability</span>
             </div>
-            <div class="meter" aria-hidden="true">
-              <div class="meter-fill" id="meter-fill"></div>
+
+            <div class="meter-wrap" aria-hidden="true">
+              <div class="meter">
+                <div class="meter-fill" id="meter-fill"></div>
+                <div class="meter-threshold" id="meter-threshold" style="left: 50%"></div>
+              </div>
+              <div class="meter-scale">
+                <span>0% no churn</span>
+                <span id="meter-threshold-label">threshold</span>
+                <span>100% churn</span>
+              </div>
             </div>
+
             <p class="guidance" id="result-guidance"></p>
+
+            <section class="plain-english" aria-labelledby="plain-english-title">
+              <h3 id="plain-english-title">Plain English</h3>
+              <p id="result-explanation"></p>
+            </section>
+
             <dl class="meta">
-              <div>
-                <dt>Decision</dt>
-                <dd id="result-decision">—</dd>
-              </div>
-              <div>
-                <dt>Model</dt>
-                <dd id="result-model">—</dd>
-              </div>
-              <div>
-                <dt>Threshold</dt>
-                <dd id="result-threshold-value">—</dd>
-              </div>
+              <div><dt>Decision</dt><dd id="result-decision">—</dd></div>
+              <div><dt>Model</dt><dd id="result-model">—</dd></div>
+              <div><dt>Threshold</dt><dd id="result-threshold-value">—</dd></div>
+              <div><dt>Margin to threshold</dt><dd id="result-margin">—</dd></div>
             </dl>
+
+            <section class="retention" aria-labelledby="retention-title">
+              <h3 id="retention-title">Retention ideas to review</h3>
+              <ul id="retention-list"></ul>
+              <p class="fine-print">
+                These are transparent rule-based suggestions, not proof of cause or model feature
+                importance. Review customer context before acting.
+              </p>
+            </section>
+
+            <div class="result-actions">
+              <button type="button" class="ghost small" id="copy-result">Copy result JSON</button>
+              <button type="button" class="ghost small" id="download-result">Download result JSON</button>
+              <button type="button" class="ghost small" id="copy-curl">Copy curl request</button>
+            </div>
+            <p class="action-feedback" id="action-feedback" aria-live="polite"></p>
+
             <p class="fine-print">
-              This is a model estimate for prioritization, not a causal explanation or an
-              adverse-action decision.
+              This is a model estimate for prioritization, not a causal explanation or an adverse-action decision.
             </p>
           </div>
 
@@ -286,9 +391,13 @@
           <div class="how-it-works">
             <h3>How it works</h3>
             <p>
-              FastAPI loads the TensorFlow classifier and the fitted scikit-learn
-              preprocessor at startup. The probability is compared with the
-              validation-tuned threshold.
+              FastAPI loads the TensorFlow classifier and the fitted scikit-learn preprocessor at
+              startup. The probability is compared with the validation-tuned threshold. The UI is
+              served by the same server; there is no separate frontend process.
+            </p>
+            <p>
+              <strong>Can't connect?</strong> Start the app with <code>make demo</code> or
+              <code>python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000</code>, then reload.
             </p>
             <a href="/docs" target="_blank" rel="noreferrer">Open API docs →</a>
           </div>

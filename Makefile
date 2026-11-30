@@ -1,4 +1,4 @@
-.PHONY: help install eda train evaluate test lint api docker-build docker-up clean
+.PHONY: help install eda train evaluate test lint api demo docker-build docker-up clean
 
 PYTHON ?= python
 PORT ?= 8000
@@ -12,6 +12,7 @@ help:
 	@echo "  make test          Run the pytest suite"
 	@echo "  make lint          Run ruff"
 	@echo "  make api           Serve FastAPI with Uvicorn (reload)"
+	@echo "  make demo          One-command live visual demo; opens the browser"
 	@echo "  make docker-build  Build the Docker image"
 	@echo "  make docker-up     Run the API with docker compose"
 	@echo "  make clean         Remove caches and generated artifacts"
@@ -37,6 +38,9 @@ lint:
 
 api:
 	$(PYTHON) -m uvicorn src.api.main:app --host 0.0.0.0 --port $(PORT) --reload
+
+demo:
+	$(PYTHON) scripts/run_demo.py --port $(PORT)
 
 docker-build:
 	docker build -t customer-churn-api:latest .

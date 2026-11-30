@@ -145,6 +145,26 @@ result panel showing the churn probability, thresholded decision, model variant,
 and decision threshold. It calls the same `POST /predict` endpoint documented
 below; there is no separate frontend service, build step, or CDN dependency.
 
+### Visual demo
+
+![Animated Churn Risk Console demo](reports/figures/frontend_demo.gif)
+
+The animated demo above is generated from the real app. Run it live with one command:
+
+```bash
+make demo
+# or: python scripts/run_demo.py
+```
+
+`make demo` checks for trained artifacts, trains first if `data/raw/telco_churn.csv`
+exists, starts FastAPI on `http://127.0.0.1:8000/`, opens your browser, and stops on
+<kbd>Ctrl</kbd>+<kbd>C</kbd>. See [`docs/visual_demo.md`](docs/visual_demo.md).
+
+The UI is self-explanatory: three-step quick start, field-level hints, required markers,
+examples, live validation, plain-English results, threshold margin, rule-based retention
+ideas, copy/download JSON, copy `curl`, keyboard shortcuts (`Ctrl+Enter`, `Esc`), dark
+mode, mobile layout, and reduced-motion support.
+
 ### API documentation
 
 <img src="reports/figures/api_docs.png" alt="FastAPI Swagger UI showing a live /predict request and response" width="1000">
@@ -199,6 +219,7 @@ make train
 make evaluate
 make test
 make lint
+make demo
 ```
 
 `make train` writes model artifacts that are intentionally gitignored. To
@@ -344,7 +365,7 @@ customer-churn-tensorflow/
 ├── notebooks/
 │   └── 01_eda.ipynb              # executed EDA with figures
 ├── reports/
-│   ├── figures/                  # EDA, ROC, confusion, frontend, API docs
+│   ├── figures/                  # EDA, ROC, confusion, frontend screenshot + demo, API docs
 │   ├── metrics.json              # computed test metrics
 │   ├── model_card.md
 │   └── resume_bullet.md          # verified resume wording (91% removed)
@@ -362,6 +383,10 @@ customer-churn-tensorflow/
 │           ├── styles.css
 │           ├── app.js
 │           └── favicon.svg
+├── docs/
+│   └── visual_demo.md              # live local demo + visual tour
+├── scripts/
+│   └── run_demo.py                 # one-command live visual demo
 ├── tests/
 │   ├── conftest.py
 │   ├── test_preprocessing.py
