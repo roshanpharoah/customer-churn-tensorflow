@@ -1,0 +1,41 @@
+# Version control and CI
+.git
+.github
+.gitignore
+
+# Local environments and caches
+.venv
+venv
+env
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.ipynb_checkpoints
+
+# Data, notebooks, tests, reports (not needed at inference time)
+data
+notebooks
+tests
+reports
+*.log
+train.log
+evaluate.log
+
+# Large or intermediate model artifacts
+models/candidates
+models/history*.json
+models/training_summary.txt
+models/split_indices.json
+
+# Secrets and local config
+.env
+.env.*
+secrets
+
+# Editors and OS
+.idea
+.vscode
+.DS_Store
+Thumbs.db
